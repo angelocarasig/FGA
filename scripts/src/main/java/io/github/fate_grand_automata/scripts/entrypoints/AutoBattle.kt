@@ -204,7 +204,8 @@ class AutoBattle @Inject constructor(
 
             actor?.invoke()
 
-            0.5.seconds.wait()
+            val scanInterval = if (isInBattle) 0.1.seconds else 0.5.seconds
+            scanInterval.wait()
         }
     }
 
@@ -217,6 +218,8 @@ class AutoBattle @Inject constructor(
      * Resets the battle state, clicks on the quest and refills the AP if needed.
      */
     private fun menu() {
+        isInBattle = false
+
         // In case the repeat loop breaks and we end up in menu (like withdrawing from quests)
         isContinuing = false
 

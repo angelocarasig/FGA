@@ -26,6 +26,8 @@ sealed class ScriptLog {
     class CurrentParty(val party: Int?) : ScriptLog()
     class MaxSkills(val needMaxedSkills: List<Boolean>, val isSkillMaxed: List<Boolean>) : ScriptLog()
 
+    class BattleScreenReady(val elapsed: Duration, val isSteady: Boolean) : ScriptLog()
+    class CardsRead(val elapsed: Duration, val readings: Int, val hasSettled: Boolean) : ScriptLog()
     class ClickingNPs(val nps: Iterable<CommandCard.NP>) : ScriptLog()
     class ClickingCards(val cards: Iterable<CommandCard.Face>) : ScriptLog()
     class NPsGroupedByFaceCards(val groups: Map<CommandCard.NP, List<CommandCard.Face>>) : ScriptLog()

@@ -16,6 +16,8 @@ import io.github.fate_grand_automata.scripts.modules.attack.AttackPriorityHandle
 import io.github.fate_grand_automata.scripts.prefs.IBattleConfig
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
+import kotlin.time.Duration
+import kotlin.time.TimeSource
 
 @ScriptScope
 class Card @Inject constructor(
@@ -29,8 +31,30 @@ class Card @Inject constructor(
     private val battleConfig: IBattleConfig,
 ) : IFgoAutomataApi by api {
 
-    fun readCommandCards(): List<ParsedCard> = useSameSnapIn {
-        parser.parse()
+    /**
+     * Waits for the cards to appear and reads them.
+     *
+     * @param timeout when to settle for whatever can be read
+     */
+    fun readCommandCards(timeout: Duration): List<ParsedCard> {
+        val start = TimeSource.Monotonic.markNow()
+        var readings = 0
+
+        val settledCards = readUntilSettled(
+            read = {
+                readings++
+                useSameSnapIn { parser.parseIfReadable() }
+            },
+            isSame = ::haveSameDetails,
+            hasTimedOut = { start.elapsedNow() >= timeout },
+            pause = { SETTLE_INTERVAL.wait(applyMultiplier = false) },
+        )
+        val cards = settledCards ?: useSameSnapIn { parser.parse() }
+
+        messages.log(ScriptLog.CardsRead(start.elapsedNow(), readings, hasSettled = settledCards != null))
+        parser.notifyIfUndetermined(cards)
+
+        return cards
     }
 
     private val spamNps: Set<CommandCard.NP>
@@ -146,4 +170,13 @@ class Card @Inject constructor(
             .filter { it in npCardsDetected }
             .toSet()
     }
+}
+
+// ParsedCard.equals() only compares the position of the card
+internal fun haveSameDetails(cards: List<ParsedCard>, others: List<ParsedCard>): Boolean {
+    fun List<ParsedCard>.details() = map {
+        listOf(it.card, it.servant, it.fieldSlot, it.type, it.affinity, it.isStunned)
+    }
+
+    return cards.details() == others.details()
 }

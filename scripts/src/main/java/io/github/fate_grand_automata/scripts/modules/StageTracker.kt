@@ -1,12 +1,57 @@
 package io.github.fate_grand_automata.scripts.modules
 
 import io.github.fate_grand_automata.scripts.IFgoAutomataApi
+import io.github.fate_grand_automata.scripts.Images
+import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.models.battle.BattleState
+import io.github.lib_automata.Pattern
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
+import kotlin.time.Duration
+import kotlin.time.TimeSource
 
 @ScriptScope
 class StageTracker @Inject constructor(api: IFgoAutomataApi, private val state: BattleState) : IFgoAutomataApi by api {
+    /**
+     * Waits until the stage counter is fully drawn. A counter that is still fading in looks like a different stage.
+     */
+    fun waitUntilSteady(timeout: Duration) {
+        val start = TimeSource.Monotonic.markNow()
+        val counters = mutableListOf<Pattern>()
+
+        try {
+            val steadyCounter = readUntilSettled(
+                read = { readStageCounter()?.also { counters += it } },
+                isSame = { current, previous -> current.findBestMatch(previous, STEADY_SIMILARITY) != null },
+                hasTimedOut = { start.elapsedNow() >= timeout },
+                pause = { SETTLE_INTERVAL.wait(applyMultiplier = false) },
+            )
+
+            messages.log(ScriptLog.BattleScreenReady(start.elapsedNow(), isSteady = steadyCounter != null))
+        } finally {
+            counters.forEach { it.close() }
+        }
+    }
+
+    private fun readStageCounter(): Pattern? = useSameSnapIn {
+        // The position of the stage counter is found with the menu button and then kept for the whole run
+        if (images[Images.BattleMenu] !in locations.battle.master.battleMenuRegion) {
+            return@useSameSnapIn null
+        }
+
+        val counter = locations.battle.master.stageCountRegion
+            .getPattern("STAGE-COUNTER")
+            .use { it.threshold(stageCounterThreshold) }
+
+        // Two blank images would count as the same
+        if (counter.isBlack()) {
+            counter.close()
+            null
+        } else {
+            counter
+        }
+    }
+
     fun checkCurrentStage() {
         if (didStageChange()) {
             state.nextStage()
@@ -53,5 +98,9 @@ class StageTracker @Inject constructor(api: IFgoAutomataApi, private val state: 
         } else {
             snapshot
         }
+    }
+
+    private companion object {
+        const val STEADY_SIMILARITY = 0.95
     }
 }

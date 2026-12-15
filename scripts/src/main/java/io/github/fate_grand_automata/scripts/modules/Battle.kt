@@ -59,16 +59,11 @@ class Battle @Inject constructor(
     fun clickAttack(): List<ParsedCard> {
         locations.battle.attackClick.click()
 
-        // Wait for Attack button to disappear
-        locations.battle.screenCheckRegion.waitVanish(images[Images.BattleScreen], 5.seconds)
-
-        prefs.waitBeforeCards.wait()
-
-        return card.readCommandCards()
+        return card.readCommandCards(timeout = 5.seconds + prefs.waitBeforeCards)
     }
 
     fun performBattle() {
-        prefs.waitBeforeTurn.wait()
+        stageTracker.waitUntilSteady(timeout = prefs.waitBeforeTurn)
 
         onTurnStarted()
 

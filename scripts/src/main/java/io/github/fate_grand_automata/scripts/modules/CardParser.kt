@@ -63,10 +63,19 @@ class CardParser @Inject constructor(api: IFgoAutomataApi, private val servantTr
         return CardTypeEnum.Unknown
     }
 
+    /**
+     * @return null if the type of any card can't be read yet
+     */
+    fun parseIfReadable(): List<ParsedCard>? {
+        val isReadable = CommandCard.Face.list.all { it.type() != CardTypeEnum.Unknown || it.isStunned() }
+
+        return if (isReadable) parse() else null
+    }
+
     fun parse(): List<ParsedCard> {
         val cardsGroupedByServant = servantTracker.faceCardsGroupedByServant()
 
-        val cards = CommandCard.Face.list
+        return CommandCard.Face.list
             .map {
                 val stunned = it.isStunned()
                 val type = if (stunned) {
@@ -100,7 +109,9 @@ class CardParser @Inject constructor(api: IFgoAutomataApi, private val servantTr
                     fieldSlot = fieldSlot,
                 )
             }
+    }
 
+    fun notifyIfUndetermined(cards: List<ParsedCard>) {
         var unknownCardTypes = false
         var unknownServants = false
         val failedToDetermine = cards
@@ -128,7 +139,5 @@ class CardParser @Inject constructor(api: IFgoAutomataApi, private val servantTr
                 ScriptNotify.FailedToDetermineCards(failedToDetermine, unknownCardTypes, unknownServants),
             )
         }
-
-        return cards
     }
 }

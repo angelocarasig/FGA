@@ -92,6 +92,14 @@ class ScriptMessages @Inject constructor(
             Timber.d("Servant: ${item.servant} in Slot: ${item.slot}")
         }
 
+        is ScriptLog.BattleScreenReady -> {
+            Timber.d("Battle screen ready after ${item.elapsed}, steady: ${item.isSteady}")
+        }
+
+        is ScriptLog.CardsRead -> {
+            Timber.d("Cards read after ${item.elapsed}, readings: ${item.readings}, settled: ${item.hasSettled}")
+        }
+
         is ScriptLog.CardsBelongToServant -> {
             val supportText = if (item.isSupport) "Support " else ""
             Timber.d("${item.cards} belong to ${supportText}${item.servant}")

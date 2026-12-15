@@ -41,6 +41,6 @@ How closely the screen must match an image. Only change these if something isn't
 | Setting | Default | Range | What it does |
 |---|---|---|---|
 | Skill Delay | 500 ms | 50–2000 ms | Wait between tapping a skill and tapping its target. |
-| Wait before Turn | 500 ms | 50–2000 ms | Wait after the battle screen appears before using skills. |
-| Wait before Cards | 2000 ms | 50–6000 ms | Wait after tapping Attack before picking cards and NPs. |
+| Wait before Turn | 500 ms | 50–2000 ms | The turn starts as soon as the battle screen is fully drawn. This is the longest to wait for that. |
+| Wait before Cards | 2000 ms | 50–6000 ms | Cards are picked as soon as they can be read. This is how long to keep trying, on top of 5 seconds, when they can't be. |
 | Wait Multiplier | 100% | 50–200% | Scales every wait. Raise it to slow everything down on slow devices. |
