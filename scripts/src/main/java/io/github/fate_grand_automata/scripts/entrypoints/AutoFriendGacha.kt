@@ -8,6 +8,10 @@ import io.github.lib_automata.Location
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
+
+internal fun IFgoAutomataApi.isContinueSummonVisible() = listOf(Images.FPSummonContinue, Images.FPSummonContinue100)
+    .any { findImage(locations.fp.continueSummonRegion, it) }
 
 /**
  * Continually triggers 10x Summon, intended for FP summons, but could also be used for SQ summons.
@@ -56,7 +60,7 @@ class AutoFriendGacha @Inject constructor(exitManager: ExitManager, api: IFgoAut
 
                 initialScreen = true
             },
-            { isSummonButtonVisible() } to { rollFPAgain() },
+            { isContinueSummonVisible() } to { rollFPAgain() },
         )
 
         while (true) {
@@ -66,11 +70,18 @@ class AutoFriendGacha @Inject constructor(exitManager: ExitManager, api: IFgoAut
                     .filter { (validator, _) -> validator() }
                     .map { (_, actor) -> actor }
                     .firstOrNull()
-            } ?: { locations.fp.skipRapidClick.click(15) }
-            actor.invoke()
-            0.5.seconds.wait()
+            }
+
+            if (actor == null) {
+                skipAnimation()
+            } else {
+                actor()
+                0.5.seconds.wait()
+            }
         }
     }
+
+    private fun skipAnimation() = locations.fp.skipRapidClick.click(10)
 
     private fun rollFPAgain() {
         if (!isInLoop && initialScreen) {
@@ -82,10 +93,14 @@ class AutoFriendGacha @Inject constructor(exitManager: ExitManager, api: IFgoAut
         locations.fp.continueSummonClick.click()
         0.3.seconds.wait()
         locations.fp.okClick.click()
-        3.seconds.wait()
-    }
 
-    private fun isSummonButtonVisible() = findImage(locations.fp.continueSummonRegion, Images.FPSummonContinue)
+        // The button stays visible until the summon starts and would be pressed again
+        val start = TimeSource.Monotonic.markNow()
+
+        while (isContinueSummonVisible() && start.elapsedNow() < 5.seconds) {
+            skipAnimation()
+        }
+    }
 
     private fun isFirstSummon(): Boolean {
         if (isInLoop) return false

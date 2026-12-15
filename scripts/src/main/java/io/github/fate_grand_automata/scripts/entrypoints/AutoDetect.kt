@@ -31,7 +31,7 @@ class AutoDetect @Inject constructor(
 
         return when {
             images[Images.FriendSummon] in locations.fp.summonCheck ||
-                findImage(locations.fp.continueSummonRegion, Images.FPSummonContinue) ||
+                isContinueSummonVisible() ||
                 images[Images.FriendSummon] in locations.fp.initialSummonCheck ->
                 ScriptModeEnum.FP
 

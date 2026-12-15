@@ -38,6 +38,9 @@ enum class Images(val path: String) {
     MatRewards("mat_rewards.png"),
     InventoryFull("inven_full.png"),
     FPSummonContinue("fp_continue.png"),
+
+    /** The 100x button has smaller text than the 10x one, so [FPSummonContinue] doesn't match it. */
+    FPSummonContinue100("fp_continue_100.png"),
     SkillTen("skill_ten.png"),
     Stun("stun.png"),
     StunBuster("stun_buster.png"),
