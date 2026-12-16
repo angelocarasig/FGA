@@ -107,4 +107,20 @@ enum class Images(val path: String) {
     BondCeEffectNP("bond_ce_effect_np.png"),
     CommandSpell("command_spell.png"),
     Cancel("cancel.png"),
+    Back("back.png"),
+    BackToEnhancement("back_to_enhancement.png"),
+    ChooseServant("choose_servant.png"),
+    ServantList("servant_list.png"),
+    ServantListRemove("servant_list_remove.png"),
+    EnhancementEmptyMaterial("enhancement_empty_material.png"),
+    EnhancementMenuServant("enhancement_menu_servant.png"),
+    PresentBoxIcon("present_box_icon.png"),
+    PresentBoxReceiveAll("present_box_receive_all.png"),
+    PresentBoxReceive("present_box_receive.png"),
+    PresentBoxFilter("present_box_filter.png"),
+
+    /** The filter button has another color while no filter is set. */
+    PresentBoxFilterOff("present_box_filter_off.png"),
+    PresentBoxFilterExp("present_box_filter_exp.png"),
+    PresentBoxEmpty("present_box_empty.png"),
 }

@@ -18,6 +18,15 @@ sealed class ScriptNotify {
     class SupportListUpdatingIn(val time: Duration) : ScriptNotify()
     class BetweenRuns(val refills: Int, val runs: Int, val ceDrops: Int) : ScriptNotify()
     data object BondLevelUp : ScriptNotify()
+    class ClaimingEmbers(val step: EmberClaimStep) : ScriptNotify()
+}
+
+enum class EmberClaimStep {
+    FindServant,
+    OpenPresentBox,
+    Filter,
+    Receive,
+    Return,
 }
 
 sealed class ScriptLog {

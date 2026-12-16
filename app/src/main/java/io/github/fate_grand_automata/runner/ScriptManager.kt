@@ -285,6 +285,15 @@ class ScriptManager @Inject constructor(
 
                     AutoServantLevel.ExitReason.UnableToPerformAscension ->
                         context.getString(R.string.servant_enhancement_perform_ascension_failed)
+
+                    AutoServantLevel.ExitReason.NoEmbersInPresentBox ->
+                        context.getString(R.string.servant_enhancement_no_embers_in_present_box)
+
+                    AutoServantLevel.ExitReason.ServantNotFoundInList ->
+                        context.getString(R.string.servant_enhancement_servant_not_found)
+
+                    AutoServantLevel.ExitReason.UnableToClaimEmbers ->
+                        context.getString(R.string.servant_enhancement_claim_embers_failed)
                 }
                 messageBox.show(scriptExitedString, msg)
             }

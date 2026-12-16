@@ -4,6 +4,8 @@ import io.github.fate_grand_automata.scripts.IFgoAutomataApi
 import io.github.fate_grand_automata.scripts.Images
 import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.modules.ConnectionRetry
+import io.github.fate_grand_automata.scripts.modules.EmberClaim
+import io.github.fate_grand_automata.scripts.modules.EmberClaimLimiter
 import io.github.fate_grand_automata.scripts.modules.EnhancementScreen
 import io.github.lib_automata.EntryPoint
 import io.github.lib_automata.ExitManager
@@ -24,6 +26,7 @@ private const val AUTO_SELECT_SIMILARITY = 0.85
 class AutoServantLevel @Inject constructor(
     private val connectionRetry: ConnectionRetry,
     private val enhancementScreen: EnhancementScreen,
+    private val emberClaim: EmberClaim,
     exitManager: ExitManager,
     api: IFgoAutomataApi,
 ) : EntryPoint(exitManager),
@@ -80,6 +83,21 @@ class AutoServantLevel @Inject constructor(
          * The script exited because it was redirected to the grail menu.
          */
         data object RedirectGrail : ExitReason()
+
+        /**
+         * The script exited because the present box has no EXP cards to receive.
+         */
+        data object NoEmbersInPresentBox : ExitReason()
+
+        /**
+         * The script exited because the servant couldn't be identified in the servant list.
+         */
+        data object ServantNotFoundInList : ExitReason()
+
+        /**
+         * The script exited because it got stuck while receiving EXP cards from the present box.
+         */
+        data object UnableToClaimEmbers : ExitReason()
     }
 
     class ServantUpgradeException(val reason: ExitReason) : Exception()
@@ -115,6 +133,8 @@ class AutoServantLevel @Inject constructor(
      * running out of embers/QP.
      */
     private var isRefundWindowClicked = false
+
+    private val emberClaimLimiter = EmberClaimLimiter()
 
     /**
      * Whether the server's enhancement screen has the auto fill toggle. On those servers an
@@ -267,8 +287,40 @@ class AutoServantLevel @Inject constructor(
             return
         }
 
+        // With auto fill, empty slots already mean that there are no embers left
+        if (canClaimEmbers()) {
+            claimEmbers()
+            return
+        }
+
         if (!clickEnhanceUntilConfirmed(attempts = 3)) {
             throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
+        }
+    }
+
+    /**
+     * Cards that are still selected mean that something else is missing, such as QP.
+     */
+    private fun canClaimEmbers() = prefs.servant.shouldClaimEmbers &&
+        emberClaim.isSupported &&
+        emberClaim.areMaterialsEmpty() &&
+        emberClaimLimiter.tryClaim()
+
+    /**
+     * Continues with the EXP cards from the present box.
+     */
+    private fun claimEmbers() {
+        when (emberClaim.claim()) {
+            EmberClaim.Result.Claimed -> isRefundWindowClicked = false
+
+            EmberClaim.Result.NoEmbersInPresentBox ->
+                throw ServantUpgradeException(ExitReason.NoEmbersInPresentBox)
+
+            EmberClaim.Result.ServantNotFound ->
+                throw ServantUpgradeException(ExitReason.ServantNotFoundInList)
+
+            EmberClaim.Result.Failed ->
+                throw ServantUpgradeException(ExitReason.UnableToClaimEmbers)
         }
     }
 
@@ -319,6 +371,7 @@ class AutoServantLevel @Inject constructor(
      */
     private fun confirmEnhancement() {
         locations.servant.finalConfirmRegion.click()
+        emberClaimLimiter.onEnhanced()
         1.0.seconds.wait()
     }
 
@@ -376,7 +429,14 @@ class AutoServantLevel @Inject constructor(
             locations.servant.emptyEmberOrQPDialogRegion.click()
             0.5.seconds.wait()
         } else {
-            throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
+            locations.servant.emptyEmberOrQPDialogRegion.click()
+            locations.servant.emptyEmberOrQPDialogRegion.waitVanish(images[Images.Close], timeout = 3.seconds)
+
+            if (!canClaimEmbers()) {
+                throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
+            }
+
+            claimEmbers()
         }
     }
 

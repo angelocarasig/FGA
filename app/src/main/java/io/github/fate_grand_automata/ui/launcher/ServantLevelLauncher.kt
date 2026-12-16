@@ -30,6 +30,7 @@ import io.github.fate_grand_automata.ui.prefs.remember
 @Composable
 fun servantLevelLauncher(
     servantEnhancementPrefsCore: ServantEnhancementPrefsCore,
+    canClaimEmbers: Boolean,
     modifier: Modifier = Modifier,
 ): ScriptLauncherResponseBuilder {
     var shouldRedirectAscension by servantEnhancementPrefsCore.shouldRedirectAscension.remember()
@@ -37,6 +38,8 @@ fun servantLevelLauncher(
     var shouldPerformAscension by servantEnhancementPrefsCore.shouldPerformAscension.remember()
 
     var shouldRedirectGrail by servantEnhancementPrefsCore.shouldRedirectGrail.remember()
+
+    var shouldClaimEmbers by servantEnhancementPrefsCore.shouldClaimEmbers.remember()
 
     LazyColumn(
         modifier = modifier
@@ -137,6 +140,32 @@ fun servantLevelLauncher(
                 Spacer(modifier = Modifier.weight(1f))
             }
         }
+
+        if (canClaimEmbers) {
+            item {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 5.dp),
+                )
+            }
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    RowTextCheckBox(
+                        text = stringResource(R.string.servant_enhancement_claim_embers),
+                        status = shouldClaimEmbers,
+                        onStatusChange = {
+                            shouldClaimEmbers = it
+                        },
+                    )
+                    Text(
+                        stringResource(R.string.servant_enhancement_claim_embers_notice),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                }
+            }
+        }
     }
 
     return ScriptLauncherResponseBuilder(
@@ -164,7 +193,6 @@ private fun RowTextCheckBox(
             text,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.secondary,
-            textAlign = TextAlign.Justify,
             modifier = Modifier.weight(1f),
         )
 

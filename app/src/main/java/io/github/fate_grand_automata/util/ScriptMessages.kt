@@ -8,6 +8,7 @@ import android.widget.Toast
 import dagger.hilt.android.scopes.ServiceScoped
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.runner.ScriptRunnerNotification
+import io.github.fate_grand_automata.scripts.EmberClaimStep
 import io.github.fate_grand_automata.scripts.IScriptMessages
 import io.github.fate_grand_automata.scripts.ScriptLog
 import io.github.fate_grand_automata.scripts.ScriptNotify
@@ -155,6 +156,18 @@ class ScriptMessages @Inject constructor(
             )
 
             toast(msg)
+        }
+
+        is ScriptNotify.ClaimingEmbers -> {
+            val message = when (action.step) {
+                EmberClaimStep.FindServant -> R.string.claiming_embers_find_servant
+                EmberClaimStep.OpenPresentBox -> R.string.claiming_embers_open_present_box
+                EmberClaimStep.Filter -> R.string.claiming_embers_filter
+                EmberClaimStep.Receive -> R.string.claiming_embers_receive
+                EmberClaimStep.Return -> R.string.claiming_embers_return
+            }
+
+            toast(context.getString(message))
         }
 
         is ScriptNotify.BondLevelUp -> {

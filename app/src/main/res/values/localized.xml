@@ -553,6 +553,16 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="servant_enhancement_perform_ascension_failed">Unable to perform Ascension</string>
     <string name="servant_enhancement_max_level">Max Level Achieved</string>
     <string name="servant_enhancement_none_selected">No Servant Selected. Please select a Servant before proceeding.</string>
+    <string name="servant_enhancement_claim_embers">Receive EXP cards from the Present Box when Embers run out</string>
+    <string name="servant_enhancement_claim_embers_notice">Receives all EXP cards, then returns to the same Servant.</string>
+    <string name="servant_enhancement_no_embers_in_present_box">No EXP cards left in the Present Box</string>
+    <string name="servant_enhancement_servant_not_found">The Servant couldn\'t be found in the Servant list, or looks identical to another one.</string>
+    <string name="servant_enhancement_claim_embers_failed">Unable to receive EXP cards from the Present Box</string>
+    <string name="claiming_embers_find_servant">Finding the Servant</string>
+    <string name="claiming_embers_open_present_box">Opening Present Box</string>
+    <string name="claiming_embers_filter">Filtering by EXP</string>
+    <string name="claiming_embers_receive">Receiving EXP cards</string>
+    <string name="claiming_embers_return">Returning to Servant</string>
     <string name="servant_enhancement_aborted">Enhancement was aborted</string>
     <string name="note">"Note:"</string>
     <string name="skill_upgrade">Skill Upgrade</string>

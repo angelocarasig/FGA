@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.fate_grand_automata.R
 import io.github.fate_grand_automata.prefs.core.PrefsCore
+import io.github.fate_grand_automata.scripts.enums.GameServer
 import io.github.fate_grand_automata.scripts.enums.ScriptModeEnum
 import io.github.fate_grand_automata.scripts.models.SkillUpgradeState
 import io.github.fate_grand_automata.scripts.prefs.IPreferences
@@ -45,7 +46,11 @@ fun ScriptLauncher(
 
                 ScriptModeEnum.CEBomb -> ceBombLauncher(prefs, modifier)
 
-                ScriptModeEnum.ServantLevel -> servantLevelLauncher(prefsCore.servantEnhancement, modifier)
+                ScriptModeEnum.ServantLevel -> servantLevelLauncher(
+                    servantEnhancementPrefsCore = prefsCore.servantEnhancement,
+                    canClaimEmbers = prefs.gameServer is GameServer.En,
+                    modifier = modifier,
+                )
 
                 ScriptModeEnum.Skill -> skillLauncher(skillUpgradeState, modifier)
             }
