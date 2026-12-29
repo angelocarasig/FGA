@@ -15,6 +15,8 @@ interface IPerServerConfigPrefs {
 
     var waitForAPRegen: Boolean
 
+    var useMaxPerRefill: Boolean
+
     var selectedApple: RefillResourceEnum
 
     var currentAppleCount: Int

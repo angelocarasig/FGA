@@ -68,7 +68,10 @@ class Locations @Inject constructor(
     val retryRegion = Region(20, 1000, 700, 300).xFromCenter()
 
     val staminaScreenRegion = Region(-680, 200, 300, 300).xFromCenter()
+    val staminaDialogRegion = Region(-500, 120, 1000, 460).xFromCenter()
     val staminaOkClick = Location(370, 1120).xFromCenter()
+    val staminaSelectedAmountRegion = Region(-700, 703, 1400, 66).xFromCenter()
+    val staminaIncreaseClick = Location(530, 603).xFromCenter()
     val staminaCloseClick = Location(0, 1240).xFromCenter()
 
     val withdrawRegion = Region(-880, 540, 1800, 333).xFromCenter()

@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.DialogInterface
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import dagger.hilt.EntryPoints
@@ -629,6 +630,9 @@ class ScriptManager @Inject constructor(
                         // Ignore exception on resuming twice
                     }
                 }
+            }.also {
+                // AlertDialog can't see Compose text fields, so it blocks the keyboard
+                it.window?.clearFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
             }
         }
     }

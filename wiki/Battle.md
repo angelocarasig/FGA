@@ -27,8 +27,9 @@ Only configs whose [Server](#server) matches the current game server are shown.
 
 ## Refills
 
-- **Refill:** how many times to refill AP. The count goes down by the refills used, so it carries over to your next session.
+- **Refill:** how many apples (or SQ) to use for refilling AP. Use the - and + buttons, or tap the number to type it. The count goes down by the amount used, so it carries over to your next session.
 - **Apple type:** Copper, Blue, Silver, Gold or SQ. Tap the selected type again to turn refills off. SQ is hidden unless you turn off `Hide SQ in AP Resources` in [Settings](Settings#battle).
+- **Use max per refill:** use as many apples at once as the game allows, so the script stops to refill less often. It doesn't go above the Refill number, except when the quest alone needs more. This mostly helps with small apples such as Copper and Blue. If the script can't read the amount, it keeps what the game suggests.
 - **Wait for AP Regeneration:** when the refills are used up, wait for AP to regenerate instead of stopping.
 
 ## Limits

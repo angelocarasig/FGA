@@ -138,6 +138,7 @@ Skills"</string>
     <string name="p_rearrange_cards_summary">"Plays a high-priority card last for a bigger bonus"</string>
     <string name="p_skip_servant_face_checks">"Skip servant face-card checks"</string>
     <string name="p_skip_servant_face_checks_summary">"Don't open each Servant's details at the start of a battle to learn which cards are theirs. Faster, but Brave Chains, Servant Priority and NP-matching card shuffle won't work."</string>
+    <string name="p_use_max_per_refill">"Use max per refill"</string>
     <string name="p_wait_ap_regen_text">"Wait for AP Regeneration"</string>
     <string name="wait_ap_regen_toast_message">"Waiting for AP regeneration. Rechecking in %d minute(s)."</string>
     <string name="p_storage">"Storage"</string>
@@ -338,7 +339,7 @@ Please turn on accessibility for this app from System settings. If it is already
     <string name="stop_after_this_run">"Stop after this run"</string>
     <string name="times_ran">"Ran %d time(s)"</string>
     <string name="times_ran_out_of">"Ran %1$d out of %2$d time(s)"</string>
-    <string name="refills_used_out_of">"%1$d refills used out of %2$d"</string>
+    <string name="refills_used_out_of">"%1$d refill items used out of %2$d"</string>
     <string name="failed_to_determine_card">"Failed to determine Card: %s"</string>
     <string name="unknown_card_type">"Card type could not be detected (Buster, Quick, Arts)"</string>
     <string name="unknown_servant_card">"Card belongs to an unknown Servant"</string>

@@ -485,8 +485,19 @@ class AutoBattle @Inject constructor(
     }
 
     private fun afterSelectingQuest() {
-        // delay so refill with copper is not disturbed
-        2.5.seconds.wait()
+        // Other dialogs get the full time to open
+        repeat(25) {
+            when {
+                isInSupport() -> return
+
+                refill.isNeeded() -> {
+                    refill.refill()
+                    return
+                }
+            }
+
+            0.1.seconds.wait()
+        }
 
         var closeScreen = false
         var inventoryFull = false

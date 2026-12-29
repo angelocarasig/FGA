@@ -27,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -120,6 +121,7 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
     var shouldLimitCEs by remember { mutableStateOf(perServerConfigPref.shouldLimitCEs) }
     var limitCEs by remember { mutableIntStateOf(perServerConfigPref.limitCEs) }
     var waitApRegen by remember { mutableStateOf(perServerConfigPref.waitForAPRegen) }
+    var useMaxPerRefill by remember { mutableStateOf(perServerConfigPref.useMaxPerRefill) }
 
     var resetAllButton by remember { mutableStateOf(false) }
 
@@ -137,6 +139,7 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
             perServerConfigPref.goldApple = goldApple
             perServerConfigPref.rainbowApple = rainbowApple
             perServerConfigPref.waitForAPRegen = waitApRegen
+            perServerConfigPref.useMaxPerRefill = useMaxPerRefill
             if (refillResources.isNotEmpty()) {
                 perServerConfigPref.selectedApple = refillResources.first()
             }
@@ -232,20 +235,23 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
                         color = MaterialTheme.colorScheme.secondary,
                     )
 
-                    Stepper(
-                        value = refillCount.value,
-                        onValueChange = { value ->
-                            when {
-                                RefillResourceEnum.Copper in refillResources -> copperApple = value
-                                RefillResourceEnum.Bronze in refillResources -> blueApple = value
-                                RefillResourceEnum.Silver in refillResources -> silverApple = value
-                                RefillResourceEnum.Gold in refillResources -> goldApple = value
-                                RefillResourceEnum.SQ in refillResources -> rainbowApple = value
-                            }
-                        },
-                        valueRange = 0..999,
-                        enabled = refillResources.isNotEmpty(),
-                    )
+                    key(refillResources) {
+                        Stepper(
+                            value = refillCount.value,
+                            onValueChange = { value ->
+                                when {
+                                    RefillResourceEnum.Copper in refillResources -> copperApple = value
+                                    RefillResourceEnum.Bronze in refillResources -> blueApple = value
+                                    RefillResourceEnum.Silver in refillResources -> silverApple = value
+                                    RefillResourceEnum.Gold in refillResources -> goldApple = value
+                                    RefillResourceEnum.SQ in refillResources -> rainbowApple = value
+                                }
+                            },
+                            valueRange = 0..999,
+                            enabled = refillResources.isNotEmpty(),
+                            canType = true,
+                        )
+                    }
                 }
             }
 
@@ -270,6 +276,25 @@ fun battleLauncher(prefs: IPreferences, modifier: Modifier = Modifier): ScriptLa
             }
 
             item {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clickable { useMaxPerRefill = !useMaxPerRefill },
+                ) {
+                    Checkbox(
+                        checked = useMaxPerRefill,
+                        onCheckedChange = { useMaxPerRefill = it },
+                        modifier = Modifier
+                            .alpha(if (useMaxPerRefill) 1f else 0.7f)
+                            .padding(end = 5.dp),
+                    )
+
+                    Text(
+                        stringResource(R.string.p_use_max_per_refill),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier

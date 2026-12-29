@@ -20,6 +20,8 @@ internal class PerServerConfigPrefs(override val server: GameServer, prefsCore: 
 
     override var waitForAPRegen by prefs.waitAPRegen
 
+    override var useMaxPerRefill by prefs.useMaxPerRefill
+
     override var selectedApple by prefs.selectedApple
     override var currentAppleCount: Int
         get() {
