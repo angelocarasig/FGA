@@ -84,12 +84,15 @@ class EmberClaimRulesTest {
     fun `claims again only after an enhancement`() {
         val limiter = EmberClaimLimiter()
 
-        assertThat(limiter.tryClaim()).isTrue()
-        assertThat(limiter.tryClaim()).isFalse()
+        assertThat(limiter.canClaim).isTrue()
+
+        limiter.onClaimed()
+
+        assertThat(limiter.canClaim).isFalse()
 
         limiter.onEnhanced()
 
-        assertThat(limiter.tryClaim()).isTrue()
+        assertThat(limiter.canClaim).isTrue()
     }
 
     @Test

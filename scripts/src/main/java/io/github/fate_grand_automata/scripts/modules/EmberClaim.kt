@@ -67,7 +67,7 @@ class EmberClaim @Inject constructor(
 
     private val region get() = locations.emberClaim
 
-    fun areMaterialsEmpty() = images[Images.EnhancementEmptyMaterial] in region.firstMaterialRegion
+    val emptyMaterial get() = images[Images.EnhancementEmptyMaterial] to region.firstMaterialRegion
 
     fun claim(): Result = region.servantCardRegion.getPattern("servant card").use { card ->
         val portrait = readServantPortrait() ?: return Result.ServantNotFound
@@ -269,7 +269,11 @@ class EmberClaim @Inject constructor(
 
     private fun isServantSelected() = images[Images.ChooseServant] in region.topLeftRegion
 
-    private fun isEnhancementMenu() = images[Images.EnhancementMenuServant] in region.menuServantRegion
+    /**
+     * The menu also shows through the present box while that has nothing to list.
+     */
+    private fun isEnhancementMenu() = images[Images.EnhancementMenuServant] in region.menuServantRegion &&
+        !isPresentBox()
 
     private fun isPresentBox() = images[Images.PresentBoxReceiveAll] in region.receiveAllRegion
 

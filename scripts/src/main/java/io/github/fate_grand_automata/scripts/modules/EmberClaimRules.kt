@@ -7,13 +7,16 @@ import kotlin.time.Duration
  * Otherwise, the script would go back and forth forever when something else, such as QP, is missing.
  */
 internal class EmberClaimLimiter {
-    private var hasEnhancedSinceClaim = true
+    var canClaim = true
+        private set
 
     fun onEnhanced() {
-        hasEnhancedSinceClaim = true
+        canClaim = true
     }
 
-    fun tryClaim(): Boolean = hasEnhancedSinceClaim.also { hasEnhancedSinceClaim = false }
+    fun onClaimed() {
+        canClaim = false
+    }
 }
 
 /**

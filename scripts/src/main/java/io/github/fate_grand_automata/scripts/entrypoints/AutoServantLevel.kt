@@ -13,6 +13,7 @@ import io.github.lib_automata.Highlighter
 import io.github.lib_automata.ScriptAbortException
 import io.github.lib_automata.dagger.ScriptScope
 import javax.inject.Inject
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /*
@@ -298,18 +299,21 @@ class AutoServantLevel @Inject constructor(
         }
     }
 
+    private val isEmberClaimAllowed
+        get() = prefs.servant.shouldClaimEmbers && emberClaim.isSupported && emberClaimLimiter.canClaim
+
     /**
      * Cards that are still selected mean that something else is missing, such as QP.
      */
-    private fun canClaimEmbers() = prefs.servant.shouldClaimEmbers &&
-        emberClaim.isSupported &&
-        emberClaim.areMaterialsEmpty() &&
-        emberClaimLimiter.tryClaim()
+    private fun canClaimEmbers(timeout: Duration = Duration.ZERO) =
+        isEmberClaimAllowed && mapOf(emberClaim.emptyMaterial).exists(timeout)
 
     /**
      * Continues with the EXP cards from the present box.
      */
     private fun claimEmbers() {
+        emberClaimLimiter.onClaimed()
+
         when (emberClaim.claim()) {
             EmberClaim.Result.Claimed -> isRefundWindowClicked = false
 
@@ -429,14 +433,37 @@ class AutoServantLevel @Inject constructor(
             locations.servant.emptyEmberOrQPDialogRegion.click()
             0.5.seconds.wait()
         } else {
-            locations.servant.emptyEmberOrQPDialogRegion.click()
-            locations.servant.emptyEmberOrQPDialogRegion.waitVanish(images[Images.Close], timeout = 3.seconds)
+            if (!isEmberClaimAllowed) {
+                throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
+            }
 
-            if (!canClaimEmbers()) {
+            closeEmberSelection()
+
+            if (!canClaimEmbers(timeout = 3.seconds)) {
                 throw ServantUpgradeException(ExitReason.NoEmbersOrQPLeft)
             }
 
             claimEmbers()
+            // The dialog was closed without applying it, so auto fill may still be off
+            stateAutoFill = false
+        }
+    }
+
+    /**
+     * The prompt for missing embers is on top of the ember selection dialog, which stays open and
+     * covers the materials.
+     */
+    private fun closeEmberSelection() {
+        listOf(
+            locations.servant.emptyEmberOrQPDialogRegion,
+            locations.servant.emberSelectionCloseRegion,
+        ).forEach { closeRegion ->
+            repeat(3) {
+                if (!closeRegion.exists(images[Images.Close], timeout = 1.seconds)) return@forEach
+
+                closeRegion.click()
+                closeRegion.waitVanish(images[Images.Close], timeout = 1.seconds)
+            }
         }
     }
 
@@ -522,11 +549,16 @@ class AutoServantLevel @Inject constructor(
     /**
      * Waits for either dialog that a click on the enhancement button can bring up: the final
      * confirmation, or the extra one temporary servants get.
+     *
+     * Also stops waiting when there are no embers to enhance with, so that [performAutoSelect] can claim more.
+     * Its first check can miss that because the game shows a message on top of the empty slots for a moment.
      */
     private fun waitForEnhancementConfirmation(): Boolean {
+        val emptyMaterial = if (isEmberClaimAllowed && !isInAscension) mapOf(emberClaim.emptyMaterial) else emptyMap()
         val dialogs = enhancementScreen.okButtonPatterns
             .associateWith { locations.servant.finalConfirmRegion } +
-            mapOf(images[Images.Execute] to locations.tempServantEnhancementRegion)
+            mapOf(images[Images.Execute] to locations.tempServantEnhancementRegion) +
+            emptyMaterial
 
         return dialogs.exists(timeout = 3.seconds)
     }

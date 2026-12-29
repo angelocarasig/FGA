@@ -13,6 +13,9 @@ class ServantLevelLocations @Inject constructor(scriptAreaTransforms: IScriptAre
         else -> Region(250, 1204, 300, 116).xFromCenter()
     }
 
+    /** The Close button of the ember selection dialog, next to the one in [emberConfirmationDialogRegion]. */
+    val emberSelectionCloseRegion = Region(-560, 1205, 320, 115).xFromCenter()
+
     val servantAutoSelectRegion = when (gameServer) {
         // TW doesn't have the automatic autofill yet
         // Also, its templates fill the whole button, so the region needs margin around it to still match when the button is shifted slightly
